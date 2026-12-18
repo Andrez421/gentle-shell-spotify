@@ -467,6 +467,10 @@ if [[ -n "$CLIENT_ID" ]]; then
   printf '%s\n' "$CLIENT_ID" >"$DATA_DIR/spotify-client-id"
 fi
 
+if ! command -v mpv >/dev/null 2>&1; then
+  echo "Note: YouTube Music local playback (Ymusic) needs mpv on PATH." >&2
+fi
+
 if command -v ldconfig >/dev/null 2>&1 && ! ldconfig -p 2>/dev/null | grep -q 'libwebkit2gtk-4.1'; then
   cat >&2 <<'WARN'
 Warning: WebKitGTK 4.1 runtime was not found; the app needs it to start.
@@ -507,4 +511,9 @@ Next (one-time Spotify setup, about two minutes):
      - re-run this installer with: --client-id YOUR_CLIENT_ID
   3. Keep the Spotify desktop app open on this computer (or Spotify on your
      phone) signed in with Spotify Premium, then click Connect Spotify.
+
+Optional YouTube Music (third button, Ymusic):
+  Choose Ymusic, open YouTube Music, sign in in Chrome/Chromium/Brave/Edge/
+  Firefox, then click Connect YouTube Music. First connect installs its helper;
+  local playback needs mpv on PATH.
 EOF
