@@ -2,7 +2,7 @@
 # Installs or removes the Gentle Shell (Spotify build) for the current Linux user.
 set -euo pipefail
 
-REPO="${GENTLE_SPOTIFY_REPO:-Andrez421/gentle-shell-gpui}"
+REPO="${GENTLE_SPOTIFY_REPO:-Andrez421/gentle-shell-gpui-spotify}"
 PREFIX="${GENTLE_SPOTIFY_PREFIX:-$HOME/.local/opt/gentle-shell-gpui}"
 BIN_DIR="${GENTLE_SPOTIFY_BIN_DIR:-$HOME/.local/bin}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -24,7 +24,7 @@ Options:
   --prefix DIR      Install directory (default: ~/.local/opt/gentle-shell-gpui).
   --asset PATH|URL  Use a specific release tarball instead of downloading the
                     latest release from GitHub.
-  --repo OWNER/REPO GitHub repo with the release (default: Andrez421/gentle-shell-gpui).
+  --repo OWNER/REPO GitHub repo with the release (default: Andrez421/gentle-shell-gpui-spotify).
   --uninstall       Remove the app, launcher and desktop entry (keeps app data).
   -h, --help        Show this help.
 USAGE
