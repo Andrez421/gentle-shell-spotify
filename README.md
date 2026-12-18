@@ -67,11 +67,52 @@ the app instead):
 curl -fsSL https://raw.githubusercontent.com/Andrez421/gentle-shell-spotify/main/install.sh | bash -s -- --client-id YOUR_CLIENT_ID
 ```
 
-Options: `--client-id ID`, `--prefix DIR` (default `~/.local/opt/gentle-shell-gpui`),
-`--asset PATH|URL` (local/custom release tarball), `--repo OWNER/REPO`,
-`--uninstall` (keeps app data).
+Options: `--client-id ID`, `--homes MODE` (see below), `--prefix DIR`
+(default `~/.local/opt/gentle-shell-gpui`), `--asset PATH|URL`
+(local/custom release tarball), `--repo OWNER/REPO`, `--uninstall` (keeps
+app data).
 
-Manual alternative: download
+### Safe update: only adds Spotify, never changes your Gentle Shell configuration
+
+Updating to this build **does not copy, move, delete or rewrite** your
+existing Gentle Shell profiles, MCP servers, skills, sessions, settings or
+provider sign-ins. The only files the installer writes are its own:
+
+- the app folder `~/.local/opt/gentle-shell-gpui/` (binaries and a generated
+  launcher);
+- the command `~/.local/bin/gentle-shell-gpui` (symlink to that launcher);
+- the desktop entry `~/.local/share/applications/gentle-shell-gpui.desktop`;
+- and, only if you pass `--client-id`, the new file
+  `~/.local/share/gentle-shell-gpui/spotify-client-id`.
+
+Why a generated launcher? Some Gentle Shell versions use isolated homes in
+`~/.gentle-shell/agent` + `~/.gentle-shell/gentle-ai`, while newer ones (or
+gentle-ai's managed install) use homes under `~/.local/share/gentle-shell/install`
+or `~/.pi`. The installer reads your existing data read-only and pins the same
+homes for the Spotify build so nothing switches behind your back. It detects
+them, in order, from: active `GENTLE_SHELL_HOME`/`GENTLE_PI_CONFIG_HOME`, the
+sessions referenced by your app's `workspaces.json`, `~/.gentle-shell/config.json`,
+and existing legacy vs managed data. It also never writes to the managed
+install config directory.
+
+If your setup is unusual, force a mode with `--homes`:
+
+- `auto` (default): detect and preserve the existing homes.
+- `legacy`: pin `~/.gentle-shell/agent` + `~/.gentle-shell/gentle-ai`.
+- `natural` / `managed`: let the app use its default homes (for example a
+  gentle-ai managed install keeps using its own homes).
+
+Re-running the installer is safe and idempotent for your configuration; it
+only refreshes the app files and generated launcher. If you later change your
+Gentle Shell homes, run the installer again with `--homes auto`.
+
+After installing, close any running Gentle Shell window and reopen it from the
+launcher so new sessions start with the preserved homes. If a tab still shows
+empty profiles, close Gentle Shell completely and reopen it (old background
+sessions keep the environment they started with; conversations are saved).
+
+Manual alternative (fresh installs; for an existing Gentle Shell use the installer above so
+its homes are preserved): download
 `gentle-shell-gpui-<version>-linux-x86_64.tar.gz` from the
 [releases page](https://github.com/Andrez421/gentle-shell-gpui-spotify/releases/latest),
 extract it and run `gentle-shell-gpui-<version>/gentle-shell-gpui`.
