@@ -25,18 +25,22 @@ operated by the project for Spotify data.
 ## YouTube Music data
 
 - YouTube Music is optional (the **Ymusic** provider). The app does not read
-  your browser at startup. When you explicitly click **Conectar YouTube Music**,
-  it reads only the YouTube session cookies from your installed browser
-  (Chrome, Chromium, Brave, Edge or Firefox) through the bundled `yt-dlp`
-  reader, validates the account, and stores the request headers and a private
-  cookies file locally in the app data folder (`youtube-headers.json`,
-  `youtube-cookies.txt`, owner-only permissions on Unix). No browser password
-  is read and no full browser database is kept.
+  your browser at startup or while idle. When you explicitly click **Conectar
+  YouTube Music**, it reads only the YouTube session cookies from your installed
+  browser (Chrome, Chromium, Brave, Edge or Firefox) through the bundled
+  `yt-dlp` reader, validates the account, and stores the request headers and a
+  private cookies file locally in the app data folder (`youtube-headers.json`,
+  `youtube-cookies.txt`, owner-only permissions on Unix). If that
+  browser-sourced session later expires (YouTube rotates session cookies), the
+  app may re-read the same browser session while you use Ymusic to refresh it;
+  `youtube-auth-source.txt` records `browser` or `manual`. Manual headers are
+  never refreshed from a browser. No browser password is read and no full
+  browser database is kept.
 - Alternatively you can paste the request headers manually; they are stored in
   the same owner-only file.
 - Requests go directly from your computer to YouTube Music / ytmusicapi /
-  yt-dlp to read your library playlists, playlist songs and search results and
-  to resolve audio streams for local playback with `mpv`. Nothing is sent to
+  yt-dlp to read your library playlists, playlist songs and song search results
+  and to resolve audio streams for local playback with `mpv`. Nothing is sent to
   this project, stored in a profile, used for recommendations, analytics or
   marketing, or used to train or feed machine learning or AI models.
 - YouTube Music content is attributed with a **Reproducción desde YouTube

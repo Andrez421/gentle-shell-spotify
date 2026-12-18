@@ -163,17 +163,22 @@ connection similar to Spotify:
    folder, owner-only (`youtube-headers.json`, `youtube-cookies.txt`).
    If no signed-in session is found, the panel opens YouTube Music and asks you
    to sign in and click Connect again. Browser cookies are read only when you
-   click **Conectar**; never at startup or in the background.
+   click **Conectar** (or when a browser-connected session expires and Ymusic
+   refreshes it from the same browser while you use the panel); never at
+   startup or while idle. `youtube-auth-source.txt` records whether the
+   session came from a browser or from manual headers.
 3. If browser import does not work (for example a locked keyring or an
    unsupported browser), expand **Usar cabeceras manuales**, copy the request
    headers from an authenticated `POST` to `youtubei/v1/browse` in DevTools
    (F12 → Network) and paste them there. Both flows use the same local storage.
 
 Your library playlists load in the panel; click one to load and play its songs
-(local audio through `mpv`, resolved by `yt-dlp`). The mood field searches
-YouTube Music playlists. The panel has play/pause, next, volume, a collapsible
-songs list, and a **Reproducción desde YouTube Music** link to the current
-track. The first connection installs `ytmusicapi`, `yt-dlp` and
+(local audio through `mpv`, resolved by `yt-dlp`). The mood/search field
+searches **songs** in YouTube Music: type any artist or song, pick a result and
+it plays directly without needing a playlist (the search results become the
+queue, so next moves through them). **Mis playlists** reloads your library.
+The panel has play/pause, next, volume, a collapsible songs list, and a
+**Reproducción desde YouTube Music** link to the current track. The first connection installs `ytmusicapi`, `yt-dlp` and
 `secretstorage` into the app's own music toolchain Python (under
 `~/.local/share/gentle-shell-gpui/toolchain/music/ytmusic-venv`), so it needs
 network access once. Requirements: `mpv` on `PATH` for local playback and the
