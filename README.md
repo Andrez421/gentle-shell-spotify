@@ -149,6 +149,40 @@ Debian/Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1` on Fedora).
    - the Spotify logo with **“Reproducción desde Spotify”** is a link that
      opens the current track on `open.spotify.com`.
 
+## 4. YouTube Music (third Ymusic button)
+
+The Music panel has a third provider, **Ymusic**, with a one-click-style
+connection similar to Spotify:
+
+1. In the panel choose **Ymusic**. Click **Abrir YouTube Music** (or
+   **Conectar YouTube Music**) and sign in at <https://music.youtube.com> in
+   your usual browser (Chrome, Chromium, Brave, Edge or Firefox).
+2. Back in the panel click **Conectar YouTube Music**. The app reads only the
+   YouTube session from that browser (via `yt-dlp`), validates it, and stores
+   the request headers and a private cookies file for playback in the app data
+   folder, owner-only (`youtube-headers.json`, `youtube-cookies.txt`).
+   If no signed-in session is found, the panel opens YouTube Music and asks you
+   to sign in and click Connect again. Browser cookies are read only when you
+   click **Conectar**; never at startup or in the background.
+3. If browser import does not work (for example a locked keyring or an
+   unsupported browser), expand **Usar cabeceras manuales**, copy the request
+   headers from an authenticated `POST` to `youtubei/v1/browse` in DevTools
+   (F12 → Network) and paste them there. Both flows use the same local storage.
+
+Your library playlists load in the panel; click one to load and play its songs
+(local audio through `mpv`, resolved by `yt-dlp`). The mood field searches
+YouTube Music playlists. The panel has play/pause, next, volume, a collapsible
+songs list, and a **Reproducción desde YouTube Music** link to the current
+track. The first connection installs `ytmusicapi`, `yt-dlp` and
+`secretstorage` into the app's own music toolchain Python (under
+`~/.local/share/gentle-shell-gpui/toolchain/music/ytmusic-venv`), so it needs
+network access once. Requirements: `mpv` on `PATH` for local playback and the
+app's music toolchain (`uv`, installed when Music / gentle-stream is set up in
+Configuration → Music); a missing dependency is reported in the panel.
+
+To disconnect or clear YouTube Music data, delete `youtube-headers.json` and
+`youtube-cookies.txt` from the app data folder.
+
 ## macOS and Windows
 
 - **macOS**: the same code is portable (it includes a `hostname` fallback for
@@ -181,6 +215,16 @@ Debian/Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1` on Fedora).
   `~/.local/share/gentle-shell-gpui/`; macOS `~/Library/Application Support/gentle-shell-gpui/`.
   Files: `spotify-token.json` (owner-only), `spotify-client-id` (your Client
   ID).
+- **YouTube Music no conecta / no lee el navegador**: iniciá sesión en
+  `music.youtube.com` en Chrome/Chromium/Brave/Edge/Firefox y pulsá
+  **Conectar YouTube Music** de nuevo; si el llavero está bloqueado o el
+  navegador no se detecta, usá **Usar cabeceras manuales** (F12 → Red en una
+  petición `POST` a `youtubei/v1/browse`). El audio local necesita `mpv` en el
+  `PATH`; la primera conexión necesita red para instalar `ytmusicapi`/`yt-dlp`
+  en el toolchain de música de la app.
+- **YouTube Music sin playlists**: la lista sale de la biblioteca de la cuenta
+  conectada (`Mis playlists` recarga la biblioteca). El campo de mood busca
+  playlists de YouTube Music.
 - **Privacy**: see [PRIVACY.md](PRIVACY.md). The app has no backend; tokens
   and listening metadata stay on your computer, are not used for profiling,
   recommendations, analytics or AI training, and Spotify is attributed with

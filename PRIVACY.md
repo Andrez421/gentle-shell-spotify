@@ -22,6 +22,26 @@ operated by the project for Spotify data.
   carries the Spotify logo and a link back to the current track on
   open.spotify.com.
 
+## YouTube Music data
+
+- YouTube Music is optional (the **Ymusic** provider). The app does not read
+  your browser at startup. When you explicitly click **Conectar YouTube Music**,
+  it reads only the YouTube session cookies from your installed browser
+  (Chrome, Chromium, Brave, Edge or Firefox) through the bundled `yt-dlp`
+  reader, validates the account, and stores the request headers and a private
+  cookies file locally in the app data folder (`youtube-headers.json`,
+  `youtube-cookies.txt`, owner-only permissions on Unix). No browser password
+  is read and no full browser database is kept.
+- Alternatively you can paste the request headers manually; they are stored in
+  the same owner-only file.
+- Requests go directly from your computer to YouTube Music / ytmusicapi /
+  yt-dlp to read your library playlists, playlist songs and search results and
+  to resolve audio streams for local playback with `mpv`. Nothing is sent to
+  this project, stored in a profile, used for recommendations, analytics or
+  marketing, or used to train or feed machine learning or AI models.
+- YouTube Music content is attributed with a **Reproducción desde YouTube
+  Music** link to the current track (`music.youtube.com`).
+
 ## Controls
 
 - You can revoke the app's access at any time in your Spotify account
@@ -29,6 +49,9 @@ operated by the project for Spotify data.
 - You can delete the local token file from `<app data dir>/spotify-token.json`.
   Linux: `~/.local/share/gentle-shell-gpui/`; macOS:
   `~/Library/Application Support/gentle-shell-gpui/`.
+- For YouTube Music, delete `youtube-headers.json` and `youtube-cookies.txt`
+  from the same app data folder (and sign out of `music.youtube.com` in the
+  browser if desired).
 
 ## Contact
 
