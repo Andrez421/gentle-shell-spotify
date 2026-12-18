@@ -181,10 +181,14 @@ Installed Gentle Shell (Spotify build) at $PREFIX
 Launcher: $desktop_file
 Command:  $link_file
 
-Next:
-  1. Keep the Spotify desktop app open on this computer (or on your phone) and
-     signed in with Spotify Premium.
-  2. Open Gentle Shell and click the music button (top bar). Spotify is
-     selected on a fresh install.
-  3. Click "Connect Spotify" and accept in the browser tab.
+Next (one-time Spotify setup, about two minutes):
+  1. Open https://developer.spotify.com/dashboard and create your own free app.
+     Add the Redirect URI: http://127.0.0.1:8888/callback
+     Select Web API if asked, save, then copy the app's Client ID.
+  2. Give that Client ID to Gentle Shell:
+     - if you did not pass --client-id, open Gentle Shell, click the music
+       button (top bar), paste the Client ID in the setup screen and Save; or
+     - re-run this installer with: --client-id YOUR_CLIENT_ID
+  3. Keep the Spotify desktop app open on this computer (or Spotify on your
+     phone) signed in with Spotify Premium, then click Connect Spotify.
 EOF

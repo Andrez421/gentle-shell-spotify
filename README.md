@@ -1,129 +1,146 @@
 # Gentle Shell · Spotify build
 
-Gentle Shell with **Spotify** built into the Music panel: search Spotify
-playlists, see the current playlist or queue, reorder the songs and control
-playback through Spotify Connect. The native ♪ Music panel can't be changed by
-a Pi extension, so this is a patched build of Gentle Shell (not an extension).
+Gentle Shell with **Spotify** in the Music panel: search Spotify playlists,
+play one, see the current playlist or queue, reorder the songs in your local
+playback list, control play/pause, next and volume on your own Spotify
+Connect device, and open the current track from the Spotify logo/link.
 
-## About Gentle Shell
+The native ♪ Music panel can't be changed by a Pi extension, so this is a
+community build of Gentle Shell (not an extension). The official Gentle Shell
+project is created and maintained by [Gentleman Programming](https://gentlemanprogramming.com);
+official source and releases: [github.com/Gentleman-Programming/gentle-shell-gpui](https://github.com/Gentleman-Programming/gentle-shell-gpui).
+The Spotify build source is [Andrez421/gentle-shell-gpui-spotify](https://github.com/Andrez421/gentle-shell-gpui-spotify).
 
-Gentle Shell is an open-source desktop project created and maintained by
-[Gentleman Programming](https://gentlemanprogramming.com). Official source and
-releases: [github.com/Gentleman-Programming/gentle-shell-gpui](https://github.com/Gentleman-Programming/gentle-shell-gpui).
-This repository is the installer and documentation for a community Spotify
-build of Gentle Shell; the Spotify build source is at
-[Andrez421/gentle-shell-gpui-spotify](https://github.com/Andrez421/gentle-shell-gpui-spotify).
+## 1. Create your own Spotify Client ID (required, one time)
 
-## Install (Linux)
+Each user configures their own free Spotify Developer app (Spotify's Personal
+mode is fine because it is your own app and your own account). It takes about
+two minutes:
 
-One command (after the first release is published):
+1. Open <https://developer.spotify.com/dashboard> and sign in with your Spotify
+   account. The owner of the app needs **Spotify Premium** for playback
+   control.
+2. Click **Create app** (Create an app):
+   - **App name**: for example `Gentle Shell Personal`
+   - **App description**: for example `Spotify player inside Gentle Shell`
+   - **Redirect URI**: add exactly
+     `http://127.0.0.1:8888/callback`
+     (loopback IP with port and `/callback`; do not use `localhost` or a
+     wildcard)
+   - If asked which API/SDKs you plan to use, tick **Web API**.
+   - Accept the terms and **Save**.
+3. Open the app you just created → **Settings** → copy the **Client ID**
+   (32 letters/digits). You do **not** need a Client Secret.
+4. Give that Client ID to Gentle Shell in one of these ways:
+   - **On install**:
+     ```bash
+     curl -fsSL https://raw.githubusercontent.com/Andrez421/gentle-shell-spotify/main/install.sh | bash -s -- --client-id YOUR_CLIENT_ID
+     ```
+   - **Inside the app**: open the music button **♪**; if no Client ID is set,
+     the panel shows the setup steps. Paste the Client ID and click **Save
+     Client ID**. (The same screen has an **Open Spotify Developer Dashboard**
+     button.)
+   - **From a terminal** (file used by the app):
+     ```bash
+     mkdir -p ~/.local/share/gentle-shell-gpui
+     printf '%s\n' YOUR_CLIENT_ID > ~/.local/share/gentle-shell-gpui/spotify-client-id
+     ```
+   - Or set the environment variable `GENTLE_SHELL_SPOTIFY_CLIENT_ID`.
+
+The same three OAuth scopes are requested when you connect:
+`user-read-playback-state user-modify-playback-state playlist-read-private`.
+No Client Secret is stored or needed (Authorization Code + PKCE, loopback
+redirect `http://127.0.0.1:8888/callback`).
+
+> Why own Client ID? A Spotify app in Personal/Development mode only lets the
+> app owner and up to 5 allowlisted accounts use it, so a shared Client ID
+> cannot serve arbitrary users and Spotify's Business Access request was
+> rejected. Creating your own app makes you the owner; no allowlist is needed
+> for your own account.
+
+## 2. Install (Linux)
+
+One command (with your Client ID; you can omit `--client-id` and paste it in
+the app instead):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Andrez421/gentle-shell-spotify/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Andrez421/gentle-shell-spotify/main/install.sh | bash -s -- --client-id YOUR_CLIENT_ID
 ```
 
-Or clone this repo and run `./install.sh`. Options: `--client-id ID`,
-`--asset PATH|URL`, `--prefix DIR`, `--repo OWNER/REPO`, `--uninstall`.
+Options: `--client-id ID`, `--prefix DIR` (default `~/.local/opt/gentle-shell-gpui`),
+`--asset PATH|URL` (local/custom release tarball), `--repo OWNER/REPO`,
+`--uninstall` (keeps app data).
 
-Manual alternative: download `gentle-shell-gpui-<version>-linux-x86_64.tar.gz`
-from the release page, extract it and run
-`gentle-shell-gpui-<version>/gentle-shell-gpui`.
+Manual alternative: download
+`gentle-shell-gpui-<version>-linux-x86_64.tar.gz` from the
+[releases page](https://github.com/Andrez421/gentle-shell-gpui-spotify/releases/latest),
+extract it and run `gentle-shell-gpui-<version>/gentle-shell-gpui`.
 
 Runtime requirement on Linux: WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on
 Debian/Ubuntu, `webkit2gtk-4.1` on Arch, `webkit2gtk4.1` on Fedora).
 
-## Connect Spotify (one click, once)
+## 3. Connect Spotify and use the panel
 
-1. Keep the **Spotify desktop app open and signed in** on this computer (or
-   use your phone's Spotify app) with a **Spotify Premium** account, so there
-   is a device to play on.
+1. Keep the **Spotify desktop app open and signed in** on this computer, or
+   open Spotify on your phone with the same Spotify account, so a Spotify
+   Connect device is available. Spotify Premium is required to control
+   playback.
 2. Open Gentle Shell and click the **♪** button in the top bar. On a fresh
    install **Spotify** is selected.
-3. Click **Connect Spotify**: your browser opens the Spotify consent page, you
-   accept once, and the panel connects. The token is stored under the app data
-   folder (`spotify-token.json`, owner-only) and refreshed automatically.
-4. Audio plays on this computer's Spotify device (matched by the computer
-   name). To pick another device name, set `GENTLE_SHELL_SPOTIFY_DEVICE`
-   (for example `GENTLE_SHELL_SPOTIFY_DEVICE="My Phone"`).
+3. Click **Connect Spotify**: your browser opens Spotify's consent page; sign
+   in with your own account and accept once. The token is stored only on this
+   computer (`spotify-token.json`, owner-only permissions) and refreshed
+   automatically.
+4. Playback goes to your own Spotify Connect device. The app prefers the
+   Spotify app on this computer (matched by the computer name), otherwise the
+   active phone or desktop device. To force one, set
+   `GENTLE_SHELL_SPOTIFY_DEVICE="Device name"` (for example your phone name)
+   before launching, or write the same name to
+   `~/.local/share/gentle-shell-gpui/spotify-device` (if supported by your
+   build) / use the environment variable.
+5. In the panel:
+   - type in **“Buscar playlists en Spotify…”** and press Enter to search
+     playlists; click one to play it (the search results close);
+   - **Lista de reproducción** shows the playlist/queue songs; use
+     **Mostrar/Ocultar**, the ↑/↓ buttons to reorder your local playback
+     order, and click a song to play from there in that order;
+   - play/pause, next and volume control your active Spotify device;
+   - the Spotify logo with **“Reproducción desde Spotify”** is a link that
+     opens the current track on `open.spotify.com`.
 
-The app asks for only these scopes:
-`user-read-playback-state user-modify-playback-state playlist-read-private`.
-No Client Secret is needed (Authorization Code + PKCE, loopback redirect
-`http://127.0.0.1:8888/callback`).
+## macOS and Windows
 
-## Sharing with anyone: Spotify Developer app
-
-This build ships with the public Client ID
-`15adeb22389244c7aeb5dd7935dda045`, whose Redirect URI
-`http://127.0.0.1:8888/callback` is already registered. Users don't need to
-create a Spotify app or touch the dashboard.
-
-**Important — Spotify's quota rules:** in Spotify's Personal/Development tier
-only the app owner and up to **5 allowlisted users** (User Management in the
-Developer Dashboard) can connect; everyone else gets `403`. The app owner also
-needs Premium. To let anyone use the shared Client ID, open the Spotify
-Developer Dashboard for this app and request **Extended Quota Mode / business
-access** (<https://developer.spotify.com/business/apply>). While it is
-pending, add up to 5 testers in User Management or give each user their own
-Client ID (below).
-
-Override the Client ID without rebuilding (a Client ID is not a secret):
-
-- write it to `<app data dir>/spotify-client-id` (Linux:
-  `~/.local/share/gentle-shell-gpui/spotify-client-id`), or
-- set `GENTLE_SHELL_SPOTIFY_CLIENT_ID`, or
-- run `./install.sh --client-id YOUR_CLIENT_ID`.
-
-Users with their own Spotify app must add the Redirect URI
-`http://127.0.0.1:8888/callback` there, and the app owner needs Premium.
-
-## macOS
-
-The same code is portable to macOS (the Rust change only branches on
-`cfg(windows)` vs Unix and adds a `hostname` fallback for the local Spotify
-device name). The fork's release workflow builds
-`gentle-shell-gpui-<version>-macos-aarch64.dmg` and `…-macos-x86_64.dmg`.
-Download the matching DMG, drag Gentle Shell to Applications, and on first
-launch right-click the app → **Open** → **Open** (it is not notarized).
-macOS support still needs a build verified on Apple hardware; Linux is the
-tested target today.
-
-## Windows
-
-Deferred. The same Spotify pieces are cross-platform; the Music panel is
-already unlocked on Windows (Spotify is the default provider there), so only
-the build/installer remains to be validated on Windows.
-
-## Publishing this build
-
-1. Create a public fork of `Gentleman-Programming/gentle-shell-gpui` under
-   your account with the `feat/spotify-music-toggle` branch.
-2. Bump the workspace version for the fork (for example
-   `0.1.37-spotify.1` in `Cargo.toml`), commit, tag `v0.1.37-spotify.1` and
-   push the tag. The repo's **Release** workflow builds Linux/macOS/Windows
-   artifacts and publishes the GitHub release.
-3. Create a public repo for this folder, add the GitHub topic
-   `gentle-shell-package` (that is how Gentle Hub discovers it) and use the
-   raw `install.sh` URL above. Gentle Hub: <https://gentlemanprogramming.com/gentle-hub/>.
-4. Until the feature is merged upstream, don't use the in-app updater from
-   this build: an official update points at upstream releases and would
-   replace it with a version without the Spotify toggle. Opening an upstream
-   PR is the cleanest long-term path so everyone gets it in the official app.
+- **macOS**: the same code is portable (it includes a `hostname` fallback for
+  the Spotify device name, and normalizes names like `MacBook Pro` ↔
+  `MacBook-Pro.local`). Download the macOS `.dmg` from the release page once a
+  macOS build is published; drag Gentle Shell to Applications and on first
+  launch right-click → **Open** (not notarized). It still needs a Mac build
+  validated on Apple hardware; Linux is the tested target today.
+- **Windows**: deferred; the same Spotify pieces are cross-platform and the
+  Music panel defaults to Spotify on Windows, but the build/installer still
+  needs to be verified there.
 
 ## Limits and troubleshooting
 
+- **No Client ID / setup screen**: create the app as in section 1 and paste
+  the Client ID in the panel (or install with `--client-id`). If the app shows
+  a 403 from Spotify, check that the Redirect URI is exactly
+  `http://127.0.0.1:8888/callback`, that the app owner account has Spotify
+  Premium, and that you are using the Client ID of your own app.
 - **No device / no sound**: open the Spotify desktop app on this computer (or
-  the phone) and sign in; check the output device in your system mixer.
-  “No Spotify device is available” is shown when Spotify lists no Connect
-  device.
-- **403 Forbidden**: the account is not on the app's allowlist, the app owner
-  has no Premium, a scope is missing, or the user has no Premium; see the
-  quota section above.
+  Spotify on your phone) and sign in; check your system audio output device
+  (for example with `wiremix`/`pavucontrol` on Linux). “No Spotify device is
+  available” means Spotify lists no Connect device.
 - **Spotify-owned editorial playlists**: Spotify returns 404 for their track
-  list, so they play by context without a song list; user playlists list all
-  their songs (first 100).
-- **Reordering** applies to the app's ordered playlist list when you tap a
+  list, so they play by context without a song list; user and third-party
+  playlists list their songs (first 100).
+- **Reordering** applies to the app's ordered playback list when you tap a
   song; Spotify's live queue itself cannot be reordered through its API.
-- **Token/Client ID paths**: Linux app data `~/.local/share/gentle-shell-gpui/`
-  (macOS `~/Library/Application Support/gentle-shell-gpui/`). Files:
-  `spotify-token.json` (owner-only), `spotify-client-id` (optional).
+- **Token/Client ID paths**: Linux app data
+  `~/.local/share/gentle-shell-gpui/`; macOS `~/Library/Application Support/gentle-shell-gpui/`.
+  Files: `spotify-token.json` (owner-only), `spotify-client-id` (your Client
+  ID).
+- **Privacy**: see [PRIVACY.md](PRIVACY.md). The app has no backend; tokens
+  and listening metadata stay on your computer, are not used for profiling,
+  recommendations, analytics or AI training, and Spotify is attributed with
+  its logo and a link back to the current track.
