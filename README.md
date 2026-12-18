@@ -5,6 +5,15 @@ playlists, see the current playlist or queue, reorder the songs and control
 playback through Spotify Connect. The native ♪ Music panel can't be changed by
 a Pi extension, so this is a patched build of Gentle Shell (not an extension).
 
+## About Gentle Shell
+
+Gentle Shell is an open-source desktop project created and maintained by
+[Gentleman Programming](https://gentlemanprogramming.com). Official source and
+releases: [github.com/Gentleman-Programming/gentle-shell-gpui](https://github.com/Gentleman-Programming/gentle-shell-gpui).
+This repository is the installer and documentation for a community Spotify
+build of Gentle Shell; the Spotify build source is at
+[Andrez421/gentle-shell-gpui-spotify](https://github.com/Andrez421/gentle-shell-gpui-spotify).
+
 ## Install (Linux)
 
 One command (after the first release is published):
